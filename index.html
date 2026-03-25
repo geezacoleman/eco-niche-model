@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weed Niche Convergence Simulator</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;background:#fff;color:#1a1a1a;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.page{max-width:1480px;margin:0 auto;padding:20px 28px;height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+header{margin-bottom:16px;flex-shrink:0;}
+header h1{font-weight:600;font-size:22px;color:#1a1a1a;letter-spacing:-0.3px;margin-bottom:4px;}
+header p{font-size:14px;color:#71717a;max-width:700px;}
+.app{display:grid;grid-template-columns:240px 1fr 280px;gap:20px;flex:1;min-height:0;overflow:hidden;}
+@media(max-width:1100px){.app{grid-template-columns:1fr;overflow:auto;}}
+
+.left{overflow-y:auto;padding-right:4px;}
+.section-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:#a1a1aa;margin-bottom:8px;margin-top:14px;}
+.section-label:first-child{margin-top:0;}
+.preset-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;}
+.preset-btn{padding:8px 4px;border:1px solid #e4e4e7;border-radius:6px;background:#fff;cursor:pointer;font-family:inherit;font-size:11px;font-weight:500;color:#52525b;transition:all .12s;text-align:center;line-height:1.3;}
+.preset-btn:hover{border-color:#3b82f6;color:#3b82f6;}
+.preset-btn.active{border-color:#3b82f6;background:#eff6ff;color:#2563eb;}
+.preset-btn .la{display:block;font-style:italic;font-size:9px;font-weight:400;color:#a1a1aa;margin-top:2px;}
+.cg{margin-bottom:10px;}
+.cg label{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:500;color:#3f3f46;margin-bottom:2px;}
+.cg .vd{font-family:'SF Mono',SFMono-Regular,Consolas,monospace;font-size:12px;color:#3b82f6;font-weight:600;}
+.cg .hint{font-size:11px;color:#a1a1aa;margin-bottom:3px;line-height:1.3;}
+.cg input[type="range"]{width:100%;accent-color:#3b82f6;cursor:pointer;height:18px;}
+.cg .rl{display:flex;justify-content:space-between;font-size:9px;color:#d4d4d8;}
+.sep{height:1px;background:#f4f4f5;margin:12px 0;}
+.toggle-row{display:flex;align-items:center;gap:10px;margin-top:4px;}
+.tgl{position:relative;width:36px;height:20px;background:#e4e4e7;border-radius:10px;cursor:pointer;transition:background .2s;flex-shrink:0;}
+.tgl.on{background:#3b82f6;}
+.tgl-dot{position:absolute;top:2px;left:2px;width:16px;height:16px;background:#fff;border-radius:50%;transition:transform .2s;box-shadow:0 1px 2px rgba(0,0,0,.12);}
+.tgl.on .tgl-dot{transform:translateX(16px);}
+.iwm-tag{font-size:11px;font-weight:500;padding:2px 8px;border-radius:4px;}
+.iwm-tag.on{background:#eff6ff;color:#2563eb;}
+.iwm-tag.off{background:#f4f4f5;color:#a1a1aa;}
+.btn-row{display:flex;gap:6px;margin-top:14px;}
+.btn{flex:1;padding:8px 0;border:1px solid #e4e4e7;border-radius:6px;background:#fff;font-family:inherit;font-size:13px;font-weight:500;color:#52525b;cursor:pointer;transition:all .12s;text-align:center;}
+.btn:hover{border-color:#3b82f6;color:#3b82f6;}
+.btn.primary{background:#18181b;border-color:#18181b;color:#fff;}
+.btn.primary:hover{background:#3b82f6;border-color:#3b82f6;}
+.btn:disabled{opacity:.3;cursor:not-allowed;}
+.spd{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;color:#a1a1aa;}
+.spd input{width:64px;accent-color:#3b82f6;}
+
+.center{display:flex;flex-direction:column;min-height:0;border:1px solid #f4f4f5;border-radius:8px;overflow:hidden;}
+.chart-wrap{flex:1;padding:10px;min-height:0;display:flex;flex-direction:column;}
+.chart-wrap svg{flex:1;width:100%;}
+.gen-bar{display:flex;align-items:center;gap:8px;font-size:11px;color:#a1a1aa;padding:8px 12px 10px;flex-shrink:0;border-top:1px solid #f4f4f5;}
+.gen-bar .track{flex:1;height:3px;background:#f4f4f5;border-radius:2px;overflow:hidden;}
+.gen-bar .fill{height:100%;border-radius:2px;background:#18181b;transition:width .1s;}
+
+.right{display:flex;flex-direction:column;gap:12px;overflow-y:auto;}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.stat{border:1px solid #f4f4f5;border-radius:6px;padding:12px;text-align:center;}
+.stat .sv{font-family:'SF Mono',SFMono-Regular,Consolas,monospace;font-size:22px;font-weight:600;color:#18181b;}
+.stat .sl{font-size:10px;color:#a1a1aa;margin-top:2px;text-transform:uppercase;letter-spacing:.5px;}
+.oc-wrap{border:1px solid #f4f4f5;border-radius:6px;padding:12px;}
+.oc-wrap h3{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:#a1a1aa;margin-bottom:6px;}
+.info{font-size:12.5px;color:#71717a;line-height:1.6;}
+.info strong{font-weight:600;color:#3f3f46;}
+.info p{margin-bottom:8px;}
+.info p:last-child{margin-bottom:0;}
+footer{flex-shrink:0;padding-top:8px;font-size:10px;color:#d4d4d8;text-align:center;}
+footer a{color:#a1a1aa;text-decoration:none;}
+footer a:hover{color:#3b82f6;}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Niche convergence simulator</h1>
+    <p>Weed control pushes populations toward the crop niche. Weed fitness pulls them back. Explore the balance.</p>
+  </header>
+  <div class="app">
+    <div class="left">
+      <div class="section-label">Presets</div>
+      <div class="preset-grid">
+        <button class="preset-btn" onclick="loadPreset('lolium_r')" id="pre-lolium_r">Ryegrass (R)<span class="la">L. rigidum</span></button>
+        <button class="preset-btn" onclick="loadPreset('lolium_s')" id="pre-lolium_s">Ryegrass (S)<span class="la">L. rigidum</span></button>
+        <button class="preset-btn" onclick="loadPreset('palmer')" id="pre-palmer">Palmer am.<span class="la">A. palmeri</span></button>
+        <button class="preset-btn" onclick="loadPreset('avena')" id="pre-avena">Wild oat<span class="la">A. fatua</span></button>
+        <button class="preset-btn" onclick="loadPreset('radish')" id="pre-radish">Wild radish<span class="la">R. raphan.</span></button>
+        <button class="preset-btn" onclick="loadPreset('custom')" id="pre-custom">Custom<span class="la">&nbsp;</span></button>
+      </div>
+      <div class="sep"></div>
+      <div class="section-label">Parameters</div>
+      <div class="cg"><label>Niche separation<span class="vd" id="sep-val">4.5</span></label><input type="range" id="separation" min="1" max="7" step="0.25" value="4.5" oninput="onPC()"><div class="rl"><span>Close</span><span>Far</span></div></div>
+      <div class="cg"><label>Selection pressure<span class="vd" id="pressure-val">0.70</span></label><input type="range" id="pressure" min="0.1" max="1.0" step="0.05" value="0.70" oninput="onPC()"><div class="rl"><span>Weak</span><span>Intense</span></div></div>
+      <div class="cg"><label>Fitness cost<span class="vd" id="fitness-val">0.40</span></label><div class="hint">Penalty for deviating from weed optimum</div><input type="range" id="fitness" min="0.0" max="1.0" step="0.05" value="0.40" oninput="onPC()"><div class="rl"><span>None</span><span>Strong</span></div></div>
+      <div class="cg"><label>Mutation rate<span class="vd" id="mutation-val">0.30</span></label><input type="range" id="mutation" min="0.05" max="0.80" step="0.05" value="0.30" oninput="onPC()"><div class="rl"><span>Low</span><span>High</span></div></div>
+      <div class="cg"><label>Population<span class="vd" id="pop-val">200</span></label><input type="range" id="popsize" min="50" max="400" step="25" value="200" oninput="onPC()"><div class="rl"><span>50</span><span>400</span></div></div>
+      <div class="sep"></div>
+      <div class="cg"><label>IWM</label><div class="toggle-row"><div class="tgl" id="iwm-toggle" onclick="toggleIWM()"><div class="tgl-dot"></div></div><div class="iwm-tag off" id="iwm-label">Off</div></div></div>
+      <div class="btn-row"><button class="btn primary" id="btn-run" onclick="runSim()">Run</button><button class="btn" id="btn-step" onclick="stepSim()">Step</button><button class="btn" id="btn-reset" onclick="resetSim()">Reset</button></div>
+      <div class="spd"><span>Speed</span><input type="range" id="speed" min="50" max="500" step="50" value="200"><span id="speed-val">200ms</span></div>
+    </div>
+    <div class="center">
+      <div class="chart-wrap"><svg id="sim-chart"></svg></div>
+      <div class="gen-bar"><span id="gen-label">Gen 0 / 60</span><div class="track"><div class="fill" id="gen-fill" style="width:0%"></div></div></div>
+    </div>
+    <div class="right">
+      <div class="stats-grid">
+        <div class="stat"><div class="sv" id="stat-overlap">0%</div><div class="sl">Overlap</div></div>
+        <div class="stat"><div class="sv" id="stat-dist">4.5</div><div class="sl">Distance</div></div>
+        <div class="stat"><div class="sv" id="stat-survivors">100%</div><div class="sl">Survival</div></div>
+        <div class="stat"><div class="sv" id="stat-strategy">Single</div><div class="sl">Strategy</div></div>
+      </div>
+      <div class="oc-wrap"><h3>Convergence</h3><svg id="overlap-chart"></svg></div>
+      <div class="info">
+        <p><strong>Control selection</strong> removes weeds probabilistically. Further from the crop = higher kill probability, but chance means some distant weeds survive.</p>
+        <p><strong>Fitness cost</strong> penalises reproduction for weeds that deviate from their own optimum. At zero, convergence is inevitable. At high values, populations equilibrate partway.</p>
+        <p><strong>IWM</strong> rotates the selection zone each generation. No single trait combination stays safe, disrupting directional convergence.</p>
+      </div>
+    </div>
+  </div>
+  <footer>Guy Coleman 2026 &mdash; <a href="https://github.com/geezacoleman">github.com/geezacoleman</a></footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+(function(){
+'use strict';
+const C={crop:'#3B7A3E',cropLight:'rgba(59,122,62,0.07)',cropStroke:'#2d6230',weed:'#B53A2A',weedLight:'rgba(181,58,42,0.06)',weedStroke:'#8c2920',dead:'#dc2626',iwm:'#3b82f6',axis:'#e4e4e7',text:'#71717a'};
+
+const PRESETS={lolium_r:{separation:2.0,pressure:0.85,fitness:0.20,mutation:0.25,popsize:250},lolium_s:{separation:3.5,pressure:0.65,fitness:0.35,mutation:0.25,popsize:200},palmer:{separation:5.0,pressure:0.70,fitness:0.25,mutation:0.60,popsize:350},avena:{separation:2.5,pressure:0.60,fitness:0.45,mutation:0.20,popsize:175},radish:{separation:5.5,pressure:0.55,fitness:0.55,mutation:0.35,popsize:200},custom:{separation:4.5,pressure:0.70,fitness:0.40,mutation:0.30,popsize:200}};
+window.loadPreset=function(k){const p=PRESETS[k];document.getElementById('separation').value=p.separation;document.getElementById('pressure').value=p.pressure;document.getElementById('fitness').value=p.fitness;document.getElementById('mutation').value=p.mutation;document.getElementById('popsize').value=p.popsize;updateVD();document.querySelectorAll('.preset-btn').forEach(b=>b.classList.remove('active'));document.getElementById('pre-'+k).classList.add('active');resetSim();};
+
+const svg=d3.select('#sim-chart').attr('viewBox','0 0 500 450').attr('preserveAspectRatio','xMidYMid meet');
+const mg={top:10,right:10,bottom:46,left:46};
+const cw_=500-mg.left-mg.right,ch_=450-mg.top-mg.bottom;
+const gM=svg.append('g').attr('transform',`translate(${mg.left},${mg.top})`);
+const xS=d3.scaleLinear().domain([0,10]).range([0,cw_]);
+const yS=d3.scaleLinear().domain([0,10]).range([ch_,0]);
+gM.append('g').selectAll('line').data(d3.range(1,10)).join('line').attr('x1',d=>xS(d)).attr('x2',d=>xS(d)).attr('y1',0).attr('y2',ch_).attr('stroke','#f4f4f5').attr('stroke-width',.5);
+gM.append('g').selectAll('line').data(d3.range(1,10)).join('line').attr('x1',0).attr('x2',cw_).attr('y1',d=>yS(d)).attr('y2',d=>yS(d)).attr('stroke','#f4f4f5').attr('stroke-width',.5);
+gM.append('g').attr('transform',`translate(0,${ch_})`).call(d3.axisBottom(xS).ticks(5).tickSize(0).tickPadding(8)).call(g=>{g.select('.domain').attr('stroke',C.axis);g.selectAll('.tick text').attr('fill','#a1a1aa').attr('font-size','11px');});
+gM.append('g').call(d3.axisLeft(yS).ticks(5).tickSize(0).tickPadding(8)).call(g=>{g.select('.domain').attr('stroke',C.axis);g.selectAll('.tick text').attr('fill','#a1a1aa').attr('font-size','11px');});
+gM.append('text').attr('x',cw_/2).attr('y',ch_+38).attr('text-anchor','middle').attr('font-size','12px').attr('fill','#a1a1aa').attr('font-weight',500).text('Trait 1');
+gM.append('text').attr('x',-ch_/2).attr('y',-32).attr('text-anchor','middle').attr('transform','rotate(-90)').attr('font-size','12px').attr('fill','#a1a1aa').attr('font-weight',500).text('Trait 2');
+const Ly={trail:gM.append('g'),dead:gM.append('g'),wOpt:gM.append('g'),sel:gM.append('g'),cE:gM.append('g'),cP:gM.append('g'),wE:gM.append('g'),wP:gM.append('g'),lab:gM.append('g')};
+
+const svgO=d3.select('#overlap-chart').attr('viewBox','0 0 260 120').attr('preserveAspectRatio','xMidYMid meet');
+const om={top:6,right:8,bottom:22,left:32};
+const ow_=260-om.left-om.right,oh_=120-om.top-om.bottom;
+const gO=svgO.append('g').attr('transform',`translate(${om.left},${om.top})`);
+const MAX_GEN=60;
+const xO=d3.scaleLinear().domain([0,MAX_GEN]).range([0,ow_]);
+const yO=d3.scaleLinear().domain([0,100]).range([oh_,0]);
+gO.append('g').attr('transform',`translate(0,${oh_})`).call(d3.axisBottom(xO).ticks(4).tickSize(0).tickPadding(5)).call(g=>{g.select('.domain').attr('stroke','#e4e4e7');g.selectAll('.tick text').attr('fill','#d4d4d8').attr('font-size','9px');});
+gO.append('g').call(d3.axisLeft(yO).ticks(3).tickFormat(d=>d+'%').tickSize(0).tickPadding(4)).call(g=>{g.select('.domain').attr('stroke','#e4e4e7');g.selectAll('.tick text').attr('fill','#d4d4d8').attr('font-size','9px');});
+const oLine=gO.append('path').attr('fill','none').attr('stroke',C.weed).attr('stroke-width',1.5);
+const dLineP=gO.append('path').attr('fill','none').attr('stroke',C.crop).attr('stroke-width',1).attr('stroke-dasharray','3,2').attr('opacity',.6);
+const oDot=gO.append('circle').attr('r',2.5).attr('fill',C.weed);
+const dDot=gO.append('circle').attr('r',2).attr('fill',C.crop);
+const oLeg=gO.append('g').attr('transform',`translate(${ow_-110},2)`);
+oLeg.append('line').attr('x1',0).attr('y1',4).attr('x2',12).attr('y2',4).attr('stroke',C.weed).attr('stroke-width',1.5);
+oLeg.append('text').attr('x',15).attr('y',6.5).attr('font-size','8px').attr('fill','#a1a1aa').text('Overlap');
+oLeg.append('line').attr('x1',55).attr('y1',4).attr('x2',67).attr('y2',4).attr('stroke',C.crop).attr('stroke-width',1).attr('stroke-dasharray','3,2');
+oLeg.append('text').attr('x',70).attr('y',6.5).attr('font-size','8px').attr('fill','#a1a1aa').text('Proximity');
+
+const CROP_CX=3,CROP_CY=7,CROP_COV=[[1.3,.3],[.3,.9]],SEL_COV=[[2.8,.5],[.5,2.2]];
+let cropPts,cropMean,cropEll,cropCI,weedOpt,weeds,gen,running,timer,iwmOn=false;
+let cTrail=[],deadH=[],oHist=[],lastSR=100;
+
+function rn(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function mvn(m,c,n){const a=Math.sqrt(Math.max(.001,c[0][0])),b=c[0][1]/a,d=Math.sqrt(Math.max(.001,c[1][1]-b*b));const p=[];for(let i=0;i<n;i++){const z1=rn(),z2=rn();p.push([m[0]+a*z1,m[1]+b*z1+d*z2]);}return p;}
+function cov2(p){const n=p.length;if(n<3)return[[.5,0],[0,.5]];let mx=0,my=0;p.forEach(q=>{mx+=q[0];my+=q[1]});mx/=n;my/=n;let a=0,b=0,c=0;p.forEach(q=>{a+=(q[0]-mx)**2;b+=(q[1]-my)**2;c+=(q[0]-mx)*(q[1]-my)});return[[a/(n-1),c/(n-1)],[c/(n-1),b/(n-1)]];}
+function m2d(p){if(!p.length)return[5,5];let x=0,y=0;p.forEach(q=>{x+=q[0];y+=q[1]});return[x/p.length,y/p.length];}
+function ellP(c){const t=c[0][0]+c[1][1],d=c[0][0]*c[1][1]-c[0][1]**2,disc=Math.sqrt(Math.max(0,t*t/4-d));const l1=t/2+disc,l2=Math.max(.01,t/2-disc);return{rx:Math.sqrt(5.991*l1),ry:Math.sqrt(5.991*l2),angle:Math.atan2(l1-c[0][0],c[0][1])*(180/Math.PI)};}
+function inv2(m){const d=m[0][0]*m[1][1]-m[0][1]*m[1][0];if(Math.abs(d)<1e-10)return[[1,0],[0,1]];return[[m[1][1]/d,-m[0][1]/d],[-m[1][0]/d,m[0][0]/d]];}
+function mah(pt,cx,cy,ci){const dx=pt[0]-cx,dy=pt[1]-cy;return Math.sqrt(dx*dx*ci[0][0]+2*dx*dy*ci[0][1]+dy*dy*ci[1][1]);}
+function rotC(c,th){const co=Math.cos(th),s=Math.sin(th),a=c[0][0],b=c[0][1],d=c[1][1];return[[a*co*co+2*b*co*s+d*s*s,-a*co*s+b*(co*co-s*s)+d*co*s],[-a*co*s+b*(co*co-s*s)+d*co*s,a*s*s-2*b*co*s+d*co*co]];}
+function d2d(a,b){return Math.sqrt((a[0]-b[0])**2+(a[1]-b[1])**2);}
+function getP(){return{sep:+document.getElementById('separation').value,pr:+document.getElementById('pressure').value,fc:+document.getElementById('fitness').value,mu:+document.getElementById('mutation').value,pop:+document.getElementById('popsize').value,spd:+document.getElementById('speed').value};}
+function getSC(gi){const p=getP(),sc=1.4-p.pr*0.8;let c=SEL_COV.map(r=>r.map(v=>v*sc));if(iwmOn){const th=gi*2.399;c=rotC(c,th);return{cov:c,ci:inv2(c),cx:CROP_CX+Math.cos(th*1.3)*.5,cy:CROP_CY+Math.sin(th*1.3)*.5};}return{cov:c,ci:inv2(c),cx:CROP_CX,cy:CROP_CY};}
+function sP(w,sel,pr){return 1/(1+Math.exp(pr*3*(mah(w,sel.cx,sel.cy,sel.ci)-2.5)));}
+function rF(w,opt,fc){const d=d2d(w,opt),sig=4/(0.5+fc*3);return Math.exp(-(d*d)/(2*sig*sig));}
+
+function initSim(){const p=getP();gen=0;cTrail=[];deadH=[];oHist=[];lastSR=100;running=false;if(timer){clearInterval(timer);timer=null;}cropPts=mvn([CROP_CX,CROP_CY],CROP_COV,120);cropMean=m2d(cropPts);cropEll=ellP(cov2(cropPts));cropCI=inv2(cov2(cropPts));const ang=-Math.PI/4;const wx=CROP_CX+p.sep*Math.cos(ang),wy=CROP_CY+p.sep*Math.sin(ang);weedOpt=[wx,wy];weeds=mvn([wx,wy],[[1.8,.2],[.2,1.4]],p.pop);recO();draw();drawOC();uS();uB();}
+function recO(){const wm=m2d(weeds),d=d2d(wm,cropMean);let ins=0;weeds.forEach(w=>{if(mah(w,cropMean[0],cropMean[1],cropCI)<Math.sqrt(5.991))ins++;});oHist.push({gen,overlap:weeds.length?Math.round(ins/weeds.length*100):0,dist:d});}
+function step(){if(gen>=MAX_GEN){stopS();return;}const p=getP(),sel=getSC(gen);const surv=[],dead=[];weeds.forEach(w=>{if(Math.random()<sP(w,sel,p.pr))surv.push(w);else dead.push(w);});lastSR=weeds.length?Math.round(surv.length/weeds.length*100):0;if(dead.length)deadH.push({pts:dead,life:4});deadH=deadH.filter(d=>d.life>0);let off=[];if(surv.length>0){const fits=surv.map(s=>rF(s,weedOpt,p.fc));const tF=fits.reduce((a,b)=>a+b,0);for(let i=0;i<p.pop;i++){let r=Math.random()*tF,idx=0,cum=fits[0];while(cum<r&&idx<surv.length-1){idx++;cum+=fits[idx];}off.push([surv[idx][0]+rn()*p.mu,surv[idx][1]+rn()*p.mu]);}}else{for(let i=0;i<p.pop;i++)off.push([weedOpt[0]+rn()*p.mu*2.5,weedOpt[1]+rn()*p.mu*2.5]);}weeds=off;cTrail.push([...m2d(weeds)]);deadH.forEach(d=>d.life--);gen++;recO();draw(sel);drawOC();uS();uB();if(gen>=MAX_GEN)stopS();}
+
+function draw(sel){
+const wm=m2d(weeds),wCov=cov2(weeds),wE=ellP(wCov);sel=sel||getSC(gen);const p=getP();
+Object.values(Ly).forEach(l=>l.selectAll('*').remove());
+if(cTrail.length>1)Ly.trail.append('path').attr('d',d3.line().x(d=>xS(d[0])).y(d=>yS(d[1])).curve(d3.curveCatmullRom)(cTrail)).attr('fill','none').attr('stroke',C.weed).attr('stroke-width',.8).attr('stroke-dasharray','3,3').attr('opacity',.25);
+deadH.forEach(dh=>{const a=(dh.life/5)*.2;if(a<.02)return;dh.pts.forEach(pt=>{const px=xS(pt[0]),py=yS(pt[1]);Ly.dead.append('line').attr('x1',px-2).attr('y1',py-2).attr('x2',px+2).attr('y2',py+2).attr('stroke',C.dead).attr('stroke-width',.5).attr('opacity',a);Ly.dead.append('line').attr('x1',px+2).attr('y1',py-2).attr('x2',px-2).attr('y2',py+2).attr('stroke',C.dead).attr('stroke-width',.5).attr('opacity',a);});});
+if(p.fc>0.05){Ly.wOpt.append('circle').attr('cx',xS(weedOpt[0])).attr('cy',yS(weedOpt[1])).attr('r',4).attr('fill','none').attr('stroke',C.weed).attr('stroke-width',.7).attr('stroke-dasharray','2,2').attr('opacity',.2);Ly.wOpt.append('text').attr('x',xS(weedOpt[0])+6).attr('y',yS(weedOpt[1])+3.5).attr('font-size','9px').attr('fill',C.weed).attr('opacity',.25).text('optimum');}
+if(gen>0||running){const sE=ellP(sel.cov);Ly.sel.append('ellipse').attr('cx',xS(sel.cx)).attr('cy',yS(sel.cy)).attr('rx',xS(sE.rx)-xS(0)).attr('ry',yS(0)-yS(sE.ry)).attr('transform',`rotate(${-sE.angle},${xS(sel.cx)},${yS(sel.cy)})`).attr('fill','none').attr('stroke',iwmOn?C.iwm:C.crop).attr('stroke-width',.8).attr('stroke-dasharray','5,3').attr('opacity',.2);}
+Ly.cE.append('ellipse').attr('cx',xS(cropMean[0])).attr('cy',yS(cropMean[1])).attr('rx',xS(cropEll.rx)-xS(0)).attr('ry',yS(0)-yS(cropEll.ry)).attr('transform',`rotate(${-cropEll.angle},${xS(cropMean[0])},${yS(cropMean[1])})`).attr('fill',C.cropLight).attr('stroke',C.crop).attr('stroke-width',1.2);
+cropPts.forEach(pt=>{Ly.cP.append('circle').attr('cx',xS(pt[0])).attr('cy',yS(pt[1])).attr('r',2).attr('fill',C.crop).attr('opacity',.2);});
+Ly.wE.append('ellipse').attr('cx',xS(wm[0])).attr('cy',yS(wm[1])).attr('rx',xS(wE.rx)-xS(0)).attr('ry',yS(0)-yS(wE.ry)).attr('transform',`rotate(${-wE.angle},${xS(wm[0])},${yS(wm[1])})`).attr('fill',C.weedLight).attr('stroke',C.weed).attr('stroke-width',1.2);
+const dw=weeds.length>350?weeds.slice(0,350):weeds;
+dw.forEach(pt=>{const ps=sP(pt,sel,p.pr);const ratio=1-Math.min(1,ps);
+const r=Math.round(59+(181-59)*ratio),gc=Math.round(122+(58-122)*ratio),b=Math.round(62+(42-62)*ratio);
+Ly.wP.append('circle').attr('cx',xS(pt[0])).attr('cy',yS(pt[1])).attr('r',2).attr('fill',`rgb(${r},${gc},${b})`).attr('opacity',ps>.5?.5:.12);});
+Ly.lab.append('text').attr('x',xS(cropMean[0])).attr('y',yS(cropMean[1])-(yS(0)-yS(cropEll.ry))-5).attr('text-anchor','middle').attr('font-size','13px').attr('font-weight',600).attr('fill',C.cropStroke).text('Crop');
+const sub='\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089';const gs=gen>=MAX_GEN?'F\u2099':'F'+String(gen).split('').map(c=>sub[+c]).join('');
+let wLY=yS(wm[1])+(yS(0)-yS(wE.ry))+12;if(wLY>ch_-5||Math.abs(wLY-(yS(cropMean[1])-(yS(0)-yS(cropEll.ry))-5))<14)wLY=yS(wm[1])-(yS(0)-yS(wE.ry))-5;
+Ly.lab.append('text').attr('x',xS(wm[0])).attr('y',wLY).attr('text-anchor','middle').attr('font-size','13px').attr('font-weight',600).attr('fill',C.weedStroke).text('Weed '+gs);
+}
+
+function drawOC(){if(!oHist.length)return;oLine.attr('d',d3.line().x(d=>xO(d.gen)).y(d=>yO(d.overlap)).curve(d3.curveCatmullRom.alpha(.5))(oHist));const maxD=Math.max(1,...oHist.map(d=>d.dist));dLineP.attr('d',d3.line().x(d=>xO(d.gen)).y(d=>yO(Math.max(0,100-d.dist/maxD*100))).curve(d3.curveCatmullRom.alpha(.5))(oHist));const last=oHist[oHist.length-1];oDot.attr('cx',xO(last.gen)).attr('cy',yO(last.overlap));dDot.attr('cx',xO(last.gen)).attr('cy',yO(Math.max(0,100-last.dist/maxD*100)));}
+function uS(){const last=oHist.length?oHist[oHist.length-1]:{overlap:0,dist:0};document.getElementById('stat-overlap').textContent=last.overlap+'%';document.getElementById('stat-dist').textContent=last.dist.toFixed(1);document.getElementById('stat-survivors').textContent=lastSR+'%';document.getElementById('stat-strategy').textContent=iwmOn?'IWM':'Single';document.getElementById('gen-label').textContent=`Gen ${gen} / ${MAX_GEN}`;document.getElementById('gen-fill').style.width=(gen/MAX_GEN*100)+'%';}
+function uB(){document.getElementById('btn-run').textContent=running?'Pause':'Run';document.getElementById('btn-step').disabled=running||gen>=MAX_GEN;}
+function updateVD(){document.getElementById('sep-val').textContent=(+document.getElementById('separation').value).toFixed(1);document.getElementById('pressure-val').textContent=(+document.getElementById('pressure').value).toFixed(2);document.getElementById('fitness-val').textContent=(+document.getElementById('fitness').value).toFixed(2);document.getElementById('mutation-val').textContent=(+document.getElementById('mutation').value).toFixed(2);document.getElementById('pop-val').textContent=document.getElementById('popsize').value;}
+window.onPC=function(){updateVD();document.querySelectorAll('.preset-btn').forEach(b=>b.classList.remove('active'));document.getElementById('pre-custom').classList.add('active');};
+window.runSim=function(){if(running){stopS();return;}if(gen>=MAX_GEN)resetSim();running=true;uB();timer=setInterval(()=>step(),getP().spd);};
+window.stepSim=function(){if(!running&&gen<MAX_GEN)step();};
+window.resetSim=function(){stopS();initSim();};
+function stopS(){running=false;if(timer){clearInterval(timer);timer=null;}uB();}
+window.toggleIWM=function(){iwmOn=!iwmOn;document.getElementById('iwm-toggle').classList.toggle('on',iwmOn);const l=document.getElementById('iwm-label');l.textContent=iwmOn?'Active':'Off';l.className='iwm-tag '+(iwmOn?'on':'off');draw();};
+document.getElementById('speed').addEventListener('input',function(){document.getElementById('speed-val').textContent=this.value+'ms';if(running){clearInterval(timer);timer=setInterval(()=>step(),+this.value);}});
+updateVD();initSim();
+})();
+</script>
+</body>
+</html>
